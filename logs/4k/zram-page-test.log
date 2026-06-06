@@ -1,0 +1,98 @@
+
+========== System baseline ==========
+[2026-06-06T15:12:38+01:00]
+hostname=pi5
+kernel=6.12.92-v8-4k+
+PAGE_SIZE=4096
+nproc=4
+taskset_cpus=0-3
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Model name:                              Cortex-A76
+CPU(s) scaling MHz:                      67%
+CPU max MHz:                             2400.0000
+CPU min MHz:                             1500.0000
+NUMA node0 CPU(s):                       0-3
+NUMA node1 CPU(s):                       0-3
+NUMA node2 CPU(s):                       0-3
+NUMA node3 CPU(s):                       0-3
+NUMA node4 CPU(s):                       0-3
+NUMA node5 CPU(s):                       0-3
+NUMA node6 CPU(s):                       0-3
+NUMA node7 CPU(s):                       0-3
+
+========== CPU frequency: set performance + max ==========
+[2026-06-06T15:12:38+01:00]
+cpu0 governor=performance cur_freq=2400000 max_freq=2400000
+cpu1 governor=performance cur_freq=2400000 max_freq=2400000
+cpu2 governor=performance cur_freq=2400000 max_freq=2400000
+cpu3 governor=performance cur_freq=2400000 max_freq=2400000
+
+========== Kernel config check ==========
+[2026-06-06T15:12:38+01:00]
+CONFIG_ZRAM=y
+CONFIG_ZRAM_WRITEBACK=y
+CONFIG_DYNAMIC_DEBUG=y
+CONFIG_DEBUG_FS=y
+
+========== Enable zram dynamic debug ==========
+[2026-06-06T15:12:38+01:00]
+dynamic_debug enabled for zram_drv.c
+
+========== Zram sysfs baseline ==========
+[2026-06-06T15:12:38+01:00]
+existing zram devices:
+/sys/block/zram0
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	2097148		0		100
+
+========== Setup zram with writeback backing ==========
+[2026-06-06T15:12:38+01:00]
+stopping system zram swap on /dev/zram0
+/sys/block/zram0/backing_dev
+/sys/block/zram0/writeback
+using /sys/block/zram0
+loop backing device: /dev/loop0
+initstate=1
+brw-rw---- 1 root disk 254, 0 Jun  6 15:12 /dev/zram0
+lzo-rle lzo lz4 [zstd] 
+/dev/loop0
+
+========== Test A — full-page I/O (bs=4096) ==========
+[2026-06-06T15:12:38+01:00]
+64+0 records in
+64+0 records out
+262144 bytes (262 kB, 256 KiB) copied, 0.00429478 s, 61.0 MB/s
+OK: no zram WARN after Test A
+
+========== Test B — sub-page I/O (bs=512, bs=4096) ==========
+[2026-06-06T15:12:39+01:00]
+OK: no zram WARN after Test B
+
+========== Test C — writeback + sub-page read ==========
+[2026-06-06T15:12:39+01:00]
+--- bd_stat before reads ---
+   16384        0    16384
+--- mm_stat ---
+67108864        0        0        0 67108864        0        0        0    16464
+--- bd_stat after reads ---
+   16376      161    16384
+
+========== dmesg zram summary ==========
+[2026-06-06T15:12:39+01:00]
+[   24.020644] zram0: detected capacity change from 4194304 to 0
+[   24.076052] zram: setup backing device /dev/loop0
+[   24.076885] zram0: detected capacity change from 0 to 524288
+
+========== Pass criteria ==========
+[2026-06-06T15:12:39+01:00]
+PAGE_SIZE=4096
+PASS: PAGE_SIZE=4096 (4 KiB kernel)
+NOTE: partial-path success not required on 4 KiB by design
+PASS: no zram WARN in dmesg
+
+========== Restore system zram swap ==========
+[2026-06-06T15:12:39+01:00]
+Filename				Type		Size		Used		Priority
+=== done ===
+log=/tmp/zram-page-test-4k.log

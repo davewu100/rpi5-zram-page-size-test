@@ -1,0 +1,4 @@
+[   24.020644] zram0: detected capacity change from 4194304 to 0
+[   24.076052] zram: setup backing device /dev/loop0
+[   24.076885] zram0: detected capacity change from 0 to 524288
+[   24.888400] zram0: detected capacity change from 524288 to 0
